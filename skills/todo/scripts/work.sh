@@ -28,10 +28,11 @@
 #
 # Real launch, in order (nothing on GitHub changes before step 6):
 #   1. read the issue (ghp); refuse closed or in-progress items (exit 6).
-#   2. label `large` -> exit 4. Account from `account:<x>` (missing:
-#      personal) -> ~/.claude or ~/.claude-<x>; repo from the Origin
-#      `checkout:` path, else `repo:<name>` -> ~/Developer/<name> or a path in
-#      ~/.claude/projects-map.md. No repo -> exit 3. No done-when criterion
+#   2. label `large` -> exit 4. Repo from the Origin `checkout:` path, else
+#      `repo:<name>` -> ~/Developer/<name> or a path in
+#      ~/.claude/projects-map.md. No repo -> exit 3. Account from
+#      `account:<x>` -> ~/.claude or ~/.claude-<x>; no label: the repo's,
+#      from `claude-account-for <repo>` (never the launching session's). No done-when criterion
 #      (a line starting with "Done when" in the body or a comment, followed by
 #      at least one word on that line or the next non-empty one, not a
 #      heading nor a placeholder such as TBD) -> exit 4.
@@ -182,10 +183,8 @@ has_label in-progress && die 6 "inbox #$N is already in-progress: a worker has i
 # `large` (set by inbox-agent's triage or by hand): several PRs or repos, needs
 # a plan. Checked first: a large item goes to /aw:new whatever its repo.
 has_label large && die 4 "inbox #$N is labeled large: needs /aw:new"
-ACCOUNT="$(label_value account:)"; ACCOUNT="${ACCOUNT:-personal}"
-[[ "$ACCOUNT" =~ ^[a-z0-9-]+$ ]] || die 1 "bad account label: account:$ACCOUNT"
-if [[ "$ACCOUNT" == personal ]]; then ACCOUNT_DIR="$HOME/.claude"; else ACCOUNT_DIR="$HOME/.claude-$ACCOUNT"; fi
-[[ -d "$ACCOUNT_DIR" ]] || die 1 "account dir $ACCOUNT_DIR does not exist (label account:$ACCOUNT)"
+ACCOUNT="$(label_value account:)"
+[[ -z "$ACCOUNT" || "$ACCOUNT" =~ ^[a-z0-9-]+$ ]] || die 1 "bad account label: account:$ACCOUNT"
 
 REPO_NAME="$(label_value repo:)"
 [[ -z "$REPO_NAME" || "$REPO_NAME" =~ ^[A-Za-z0-9._-]+$ ]] || die 1 "bad repo label: repo:$REPO_NAME"
@@ -214,6 +213,26 @@ if [[ -z "$REPO" ]]; then
 fi
 REPO_SLUG="$(git -C "$REPO" remote get-url origin 2>/dev/null | sed -E 's#^(git@[^:]+:|ssh://[^/]+/|https?://[^/]+/)##; s#\.git$##')" || REPO_SLUG=""
 REPO_OWNER="${REPO_SLUG%%/*}"
+
+# Account: an explicit `account:<x>` label wins (the item says who works it).
+# Without one, the repo decides, never the launching session: the
+# claude-account-for helper is the only place where the owner mapping lives.
+if [[ -n "$ACCOUNT" ]]; then
+  ACCOUNT_SRC="label account:$ACCOUNT"
+  if [[ "$ACCOUNT" == personal ]]; then ACCOUNT_DIR="$HOME/.claude"; else ACCOUNT_DIR="$HOME/.claude-$ACCOUNT"; fi
+else
+  command -v claude-account-for >/dev/null 2>&1 \
+    || die 1 "inbox #$N has no account label and claude-account-for is not on PATH: add an account:<x> label"
+  ACCOUNT_DIR="$(claude-account-for "$REPO")" && [[ -n "$ACCOUNT_DIR" ]] \
+    || die 1 "claude-account-for could not resolve an account for $REPO"
+  ACCOUNT_SRC="repo, claude-account-for"
+  case "$(basename "$ACCOUNT_DIR")" in
+    .claude) ACCOUNT=personal ;;
+    .claude-*) ACCOUNT="$(basename "$ACCOUNT_DIR")"; ACCOUNT="${ACCOUNT#.claude-}" ;;
+    *) die 1 "claude-account-for printed an unexpected account dir: $ACCOUNT_DIR" ;;
+  esac
+fi
+[[ -d "$ACCOUNT_DIR" ]] || die 1 "account dir $ACCOUNT_DIR does not exist ($ACCOUNT_SRC)"
 
 # A done-when criterion: a line that starts with "Done when" (after list or
 # quote markers and bold), in the body (capture format, pulse Origin) or in a
@@ -397,7 +416,7 @@ if ((DRY)); then
 work.sh dry run: inbox #$N (nothing written)
   title:          $TITLE
   url:            $URL
-  account:        $ACCOUNT ($ACCOUNT_DIR)
+  account:        $ACCOUNT ($ACCOUNT_DIR) [$ACCOUNT_SRC]
   repo:           ${REPO_SLUG:-unknown} ($REPO)
   default branch: $DEFAULT_BRANCH (origin/HEAD, not fetched in a dry run)
   branch:         $BRANCH [$branch_state] from origin/$DEFAULT_BRANCH

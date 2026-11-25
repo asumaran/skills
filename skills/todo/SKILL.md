@@ -22,7 +22,7 @@ Labels:
 
 | Label | Meaning |
 |---|---|
-| `account:personal` / `account:syft` / `account:mas` | Which Claude works it: `~/.claude`, `~/.claude-syft`, `~/.claude-mas` |
+| `account:personal` / `account:syft` / `account:mas` / `account:able` | Which Claude works it: `~/.claude`, `~/.claude-syft`, `~/.claude-mas`, `~/.claude-able` |
 | `org:masorange` / `org:syft` / `org:personal` | Which organization it belongs to (filter the inbox by company) |
 | `repo:<name>` | The repo it belongs to (bare name, e.g. `repo:monorepo-front`); created on demand |
 | `ready` | The user approved it: the launcher (`scripts/work.sh`, run by `/todo work` or by inbox-agent's dispatch) may start a worker on it without asking. Marking it `ready` is also the user's permission for that worker to commit on the item's branch |
@@ -55,6 +55,7 @@ First-time setup (repo, labels) is
 
 ```
 Account dir: !`echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"`
+Repo acct:   !`claude-account-for 2>/dev/null || echo unknown`
 Cwd:         !`pwd`
 Checkout:    !`d=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) && dirname "$d" || echo none`
 Branch:      !`git branch --show-current 2>/dev/null || echo none`
@@ -63,8 +64,13 @@ Session:     ${CLAUDE_SESSION_ID}
 Date:        !`date +%F`
 ```
 
-Account label from the account dir's basename: `.claude` is `personal`,
-`.claude-<org>` is `<org>`. Repo label from the origin URL's `owner/name`
+Account label from an account dir's basename: `.claude` is `personal`,
+`.claude-<org>` is `<org>`. Inside a git repo (`Checkout` is not `none`) the
+repo decides, never this session: use `Repo acct` (the `claude-account-for`
+helper, the only place where the owner mapping lives), so an item about a
+personal repo captured from a work session is labeled `personal`, and the
+other way round. Outside a repo, or when `Repo acct` is `unknown`, use
+`Account dir`. Repo label from the origin URL's `owner/name`
 (bare `name`); no label outside a git repo. `Checkout` is the main checkout
 even inside a linked worktree (the common git dir's parent).
 
@@ -96,7 +102,7 @@ work, do not ask questions; one line back with the issue URL.
    - Done when: <one line, your best reading>
 
    ## Origin
-   - account: <personal|syft|mas>
+   - account: <personal|syft|mas|able>
    - repo: <owner/name or none>
    - checkout: <main checkout path or none>
    - cwd: <cwd>
@@ -157,9 +163,10 @@ inbox-agent's dispatch uses. Do not redo its steps by hand.
    ~/.claude/skills/todo/scripts/work.sh <n> --dry-run   # prints, writes nothing
    ~/.claude/skills/todo/scripts/work.sh <n>
    ```
-   It refuses a `large` item, resolves the account (`account:<x>`, default
-   personal) and the repo (Origin `checkout:`, else `repo:<name>` under
-   `~/Developer` or the projects map), needs a done-when criterion (a line
+   It refuses a `large` item, resolves the repo (Origin `checkout:`, else
+   `repo:<name>` under `~/Developer` or the projects map) and the account
+   (`account:<x>`; without that label, the repo's, from
+   `claude-account-for`, never this session's), needs a done-when criterion (a line
    starting with "Done when" in the body or a comment, with at least one
    word after it that is not a placeholder such as TBD), checks that no agent `wk_inbox<n>` exists and that the
    repo does not track a root `HANDOFF.md`, branches `inbox-<n>-<slug>`

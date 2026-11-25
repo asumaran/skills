@@ -130,6 +130,40 @@ EXPECTED_HEADINGS='# HANDOFF: inbox #77
   [[ "$output" == *"export CLAUDE_CONFIG_DIR=$(printf %q "$HOME/.claude");"* ]]
 }
 
+# fake_account_helper <account dir>: a claude-account-for stub on PATH that
+# logs its argument and prints <account dir>.
+fake_account_helper() {
+  mkdir -p "$1"
+  printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$1" >"%s"\nprintf "%%s\\n" "%s"\n' \
+    "$BATS_TEST_TMPDIR/helper.log" "$1" >"$STUBS/claude-account-for"
+  chmod +x "$STUBS/claude-account-for"
+}
+
+@test "without an account label the repo decides through claude-account-for" {
+  fake_account_helper "$HOME/.claude-syft"
+  export CLAUDE_CONFIG_DIR="$HOME/.claude"
+  dry no-account
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"account:        syft ($HOME/.claude-syft) [repo, claude-account-for]"* ]]
+  [[ "$output" == *"export CLAUDE_CONFIG_DIR=$(printf %q "$HOME/.claude-syft");"* ]]
+  [ "$(cat "$BATS_TEST_TMPDIR/helper.log")" = "$HOME/Developer/fakerepo" ]
+}
+
+@test "an explicit account label wins over the repo and never calls the helper" {
+  fake_account_helper "$HOME/.claude-syft"
+  dry ok
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"account:        personal ($HOME/.claude) [label account:personal]"* ]]
+  [ ! -e "$BATS_TEST_TMPDIR/helper.log" ]
+}
+
+@test "without an account label and without the helper it refuses" {
+  rm -f "$STUBS/claude-account-for"
+  PATH="$STUBS:/usr/bin:/bin" dry no-account
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"claude-account-for is not on PATH"* ]]
+}
+
 @test "a done-when under a heading counts" {
   dry done-when-heading
   [ "$status" -eq 0 ]
