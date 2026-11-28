@@ -47,6 +47,6 @@ tests) moved to the [aswork plugin](https://github.com/asumaran/aswork).
 |-------|--------------|
 | `gen-commit-msg` | Generate a Conventional Commits message and commit, with selective staging and the user's title/body format. |
 | `pr-collapsible-tests` | Reorganize the manual test steps of a PR description into collapsible `<details>` toggles. |
-| `ship` | `/ship [commit\|push\|release\|deploy]`: ship the current work up to the given level using the repo's documented mechanism. Explicit invocation only. |
+| `myship` | `/myship [commit\|push\|release\|deploy]`: ship the current work up to the given level using the repo's documented mechanism. Explicit invocation only. |
 | `worktree` | Create git worktrees with the `wt` CLI following the canonical `~/wt/{repo}/{branch}` layout and herdr integration, and hand work off to a Claude instance in the worktree's herdr space. |
 | `zed` | Open files, worktrees, diffs or generated output in the Zed editor from a terminal session, picking the right window flag. |

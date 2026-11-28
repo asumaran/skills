@@ -1,11 +1,11 @@
 ---
-name: ship
-description: Ship the current work in one step, commit, push, release and reinstall the local copy, or up to a given level, following each repo's own documented mechanism. Only runs when the user invokes /ship explicitly.
+name: myship
+description: Ship the current work in one step, commit, push, release and reinstall the local copy, or up to a given level, following each repo's own documented mechanism. Only runs when the user invokes /myship explicitly.
 argument-hint: "[commit|push|release|install|deploy]"
 disable-model-invocation: true
 ---
 
-# /ship [commit|push|release|install|deploy]
+# /myship [commit|push|release|install|deploy]
 
 The user invoked this command explicitly. The level they passed is their
 authorization for that level **and the ones below it, nothing more**. With no
@@ -55,7 +55,7 @@ own that ends in a PR (able's `/commit-push-pr`).
   the repo's format (its template when there is one). A PR that already
   exists for the branch is updated by the push alone. **Stop here**, whatever
   level was asked: report the URL and say that the merge, any release PR the
-  repo generates and what follows are the user's. `/ship` never merges a PR.
+  repo generates and what follows are the user's. `/myship` never merges a PR.
 
 A branch that already has an upstream: plain `git push`. The first push is
 explicit, because a bare `git push -u` fails without an upstream under the
