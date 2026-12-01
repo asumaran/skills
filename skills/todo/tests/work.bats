@@ -18,7 +18,8 @@ setup() {
   REAL_HOME="$HOME"
   export HOME="$BATS_TEST_TMPDIR/home dir"
   mkdir -p "$HOME/.claude" "$HOME/Developer"
-  unset HERDR_PANE_ID CLAUDE_CONFIG_DIR GHP_STUB_LIVE HERDR_STUB_REACHABLE HERDR_STUB_AGENTS HERDR_STUB_START
+  unset HERDR_PANE_ID CLAUDE_CONFIG_DIR GHP_STUB_LIVE HERDR_STUB_REACHABLE HERDR_STUB_AGENTS HERDR_STUB_START \
+    ASWORK_BRIEF BRIEF_STUB_FAIL BRIEF_LOG
   export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
   export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 
@@ -115,6 +116,23 @@ EXPECTED_HEADINGS='# HANDOFF: inbox #77
   [ -z "$(git -C "$HOME/Developer/fakerepo" branch --list 'inbox-77*')" ]
   [ ! -e "$HOME/wt" ]
   [ "$(git -C "$HOME/Developer/fakerepo" worktree list | wc -l)" -eq 1 ]
+}
+
+@test "dry run shows the brief pane step on the worktree's HANDOFF" {
+  dry ok
+  [ "$status" -eq 0 ]
+  wt="$HOME/wt/fakerepo/inbox-77-fix-the-flaky-login-test"
+  [[ "$output" == *"aswork-brief-pane --pane <pane> --cwd $wt --account-dir $HOME/.claude --ref $wt/HANDOFF.md"* ]]
+  [ ! -e "$HERDR_LOG.brief" ]
+}
+
+@test "dry run with --no-brief or ASWORK_BRIEF=0 says the brief is opted out" {
+  dry ok --no-brief
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"(no brief pane: opted out)"* ]]
+  [[ "$output" != *"aswork-brief-pane --pane"* ]]
+  ASWORK_BRIEF=0 dry ok
+  [[ "$output" == *"(no brief pane: opted out)"* ]]
 }
 
 @test "dry run with --set-status prints the Status and never calls GitHub" {
@@ -345,6 +363,29 @@ fake_account_helper() {
   [ -z "$(git -C "$wt" status --porcelain)" ]
   grep -qxF /HANDOFF.md "$(git -C "$wt" rev-parse --path-format=absolute --git-path info/exclude)"
   grep -qF "export CLAUDE_CONFIG_DIR=$(printf %q "$HOME/.claude");" "$HERDR_LOG"
+}
+
+@test "launch opens the brief pane on the worker's pane after the boot prompt" {
+  live ok
+  [ "$status" -eq 0 ]
+  wt="$HOME/$WT_PATH_SUFFIX"
+  grep -qxF -- "--pane p1 --cwd $wt --account-dir $HOME/.claude --ref $wt/HANDOFF.md" "$HERDR_LOG.brief"
+  [[ "$output" == *"brief:     brief pane: br_stub in pane p9 (workspace w1)"* ]]
+}
+
+@test "a failed brief pane only warns: the launch still succeeds" {
+  BRIEF_STUB_FAIL=1 live ok
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"work.sh: warning: brief pane: pane split failed (stub)"* ]]
+  [[ "$output" == *"brief:     not opened (see the warning above)"* ]]
+  run ! grep -q -- '--remove-label in-progress' "$GHP_LOG"
+}
+
+@test "ASWORK_BRIEF=0 launches without calling the brief pane" {
+  ASWORK_BRIEF=0 live ok
+  [ "$status" -eq 0 ]
+  [ ! -e "$HERDR_LOG.brief" ]
+  [[ "$output" == *"brief:     (no brief pane: opted out)"* ]]
 }
 
 @test "an existing agent stops the launch before the worktree or GitHub" {

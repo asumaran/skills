@@ -177,7 +177,10 @@ inbox-agent's dispatch uses. Do not redo its steps by hand.
    workspace, re-reads the issue and reserves it (`in-progress`, `ready`
    removed, "Picked up" comment, Status En progreso), starts `wk_inbox<n>`
    with `--permission-mode auto`, records its lineage (`inbox#<n>`) and
-   sends the boot prompt. A failed start or an interrupted launcher
+   sends the boot prompt. Then it opens the brief pane to the worker's
+   right (`aswork-brief-pane`: a `br_*` Claude, same account, that runs
+   `/asdev:brief` on the `HANDOFF.md`); `--no-brief` or `ASWORK_BRIEF=0`
+   skips it, and its failure only warns. A failed start or an interrupted launcher
    reverts the reservation, with two exceptions: the start failed because
    another launch already owns `wk_inbox<n>` (exit 6), or the launcher was
    interrupted after the agent appeared (the reservation stays, exit 1, the

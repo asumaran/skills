@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# aswork-brief-pane stub for work.bats: logs its arguments to $BRIEF_LOG
+# (default $HERDR_LOG.brief). BRIEF_STUB_FAIL=1 makes it fail like the real
+# script does: one line on stderr, exit 1.
+printf '%s\n' "$*" >>"${BRIEF_LOG:-$HERDR_LOG.brief}"
+if [[ "${BRIEF_STUB_FAIL:-0}" == 1 ]]; then
+  echo "brief pane: pane split failed (stub); the dispatch goes on without it" >&2
+  exit 1
+fi
+echo "brief pane: br_stub in pane p9 (workspace w1)"

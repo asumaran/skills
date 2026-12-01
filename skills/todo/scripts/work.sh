@@ -3,7 +3,7 @@
 # in the item's account, repo and worktree. The single launcher used by
 # `/todo work <n>` (skill todo) and by inbox-agent's dispatch.sh.
 #
-#   work.sh <n> [--dry-run] [--model <alias|id>] [--issue-json <file>]
+#   work.sh <n> [--dry-run] [--model <alias|id>] [--issue-json <file>] [--no-brief]
 #   work.sh <n> --set-status "<Status>" [--dry-run]
 #
 #   <n>                 inbox issue number.
@@ -16,6 +16,8 @@
 #                       as in a real run. With --set-status it prints the
 #                       Status it would set and exits 0 without touching GitHub.
 #   --model             passed to claude after `--` (default: claude's own).
+#   --no-brief          do not open the brief pane of step 10 (ASWORK_BRIEF=0
+#                       also skips it).
 #   --issue-json <file> read the issue from a file (the JSON of `gh issue view
 #                       --json number,title,body,labels,url,comments,state,
 #                       projectItems`) instead of GitHub; for tests and dry runs.
@@ -60,6 +62,11 @@
 #      --kind task --ref inbox#<n>`; without it the boot prompt makes the
 #      worker run `aswork-lineage self` first. A lineage failure only warns.
 #   9. boot prompt, waiting only until the turn starts (not for the work).
+#  10. brief pane: `aswork-brief-pane` splits the worker's pane to the right
+#      and starts a br_* Claude, same account, that runs /asdev:brief on the
+#      HANDOFF.md (contract: aswork references/launching.md, "Brief pane").
+#      Skipped with --no-brief, ASWORK_BRIEF=0 or no aswork-brief-pane on
+#      PATH; a failure only warns, the launch already succeeded.
 #
 # Exit codes (dispatch.sh contract; same list in SKILL.md):
 #   0  launched, or a dry run printed
@@ -94,10 +101,11 @@ usage() { sed -n '2,/^# Requires/p' "$SELF" | sed '$d; s/^# \{0,1\}//' >&2; exit
 # An option's value: missing or another option is a usage error (exit 2).
 need_val() { [[ $# -ge 2 && -n "$2" && "$2" != --* ]] || die 2 "$1 needs a value"; }
 
-N="" DRY=0 MODEL="" ISSUE_JSON_FILE="" SET_STATUS=""
+N="" DRY=0 MODEL="" ISSUE_JSON_FILE="" SET_STATUS="" NO_BRIEF=0
 while (($#)); do
   case "$1" in
     --dry-run) DRY=1 ;;
+    --no-brief) NO_BRIEF=1 ;;
     --model) need_val "$@"; MODEL="$2"; shift ;;
     --issue-json) need_val "$@"; ISSUE_JSON_FILE="$2"; shift ;;
     --set-status) need_val "$@"; SET_STATUS="$2"; shift ;;
@@ -406,6 +414,16 @@ check_ownership() {
   return 0
 }
 
+# Step 10, the brief pane: one line for the dry run, the call for a real run.
+BRIEF_ARGS=(--cwd "$WORKTREE" --account-dir "$ACCOUNT_DIR" --ref "$WORKTREE/HANDOFF.md")
+if ((NO_BRIEF)) || [[ "${ASWORK_BRIEF:-}" == 0 ]]; then
+  BRIEF_LINE="(no brief pane: opted out)"
+elif ! command -v aswork-brief-pane >/dev/null; then
+  BRIEF_LINE="(no brief pane: aswork-brief-pane not on PATH)"
+else
+  BRIEF_LINE="aswork-brief-pane --pane <pane> ${BRIEF_ARGS[*]}"
+fi
+
 # --- Dry run --------------------------------------------------------------------
 if ((DRY)); then
   branch_state=new; git -C "$REPO" show-ref --verify --quiet "refs/heads/$BRANCH" && branch_state="exists (reused)"
@@ -440,6 +458,7 @@ A real run would:
   herdr agent start $AGENT --kind claude --pane <pane> -- ${CLAUDE_ARGS[*]}
   $( [[ $LINEAGE_MODE == launch ]] && printf 'aswork-lineage launch %s --pane <pane> --worktree %s --kind task --ref inbox#%s --title <title>' "$AGENT" "$WORKTREE" "$N" || printf '(no launch: the worker runs aswork-lineage self first)')
   herdr agent prompt $AGENT <boot prompt> --wait --until working --until blocked
+  $BRIEF_LINE
 
 Boot prompt:
 $BOOT_PROMPT
@@ -589,5 +608,19 @@ if ! herdr agent prompt "$AGENT" "$BOOT_PROMPT" --wait --until working --until b
   die 1 "agent $AGENT is running in pane $PANE but the boot prompt was not confirmed; inbox #$N stays in-progress. Check the pane and send: $BOOT_PROMPT"
 fi
 
-printf 'inbox #%s launched\n  workspace: %s\n  pane:      %s\n  agent:     %s\n  worktree:  %s\n  account:   %s\n' \
-  "$N" "$WS" "$PANE" "$AGENT" "$WORKTREE" "$ACCOUNT"
+# --- 10. Brief pane ----------------------------------------------------------------
+# Never fatal: the worker is already running. The script prints its own line.
+BRIEF="skipped"
+if [[ "$BRIEF_LINE" == aswork-brief-pane* ]]; then
+  # WORKTREE is wt's real path now; rebuild the args the dry run printed.
+  BRIEF_ARGS=(--cwd "$WORKTREE" --account-dir "$ACCOUNT_DIR" --ref "$WORKTREE/HANDOFF.md")
+  if ! BRIEF="$(aswork-brief-pane --pane "$PANE" "${BRIEF_ARGS[@]}" 2>&1)"; then
+    warn "$BRIEF"
+    BRIEF="not opened (see the warning above)"
+  fi
+else
+  BRIEF="$BRIEF_LINE"
+fi
+
+printf 'inbox #%s launched\n  workspace: %s\n  pane:      %s\n  agent:     %s\n  worktree:  %s\n  account:   %s\n  brief:     %s\n' \
+  "$N" "$WS" "$PANE" "$AGENT" "$WORKTREE" "$ACCOUNT" "$BRIEF"
