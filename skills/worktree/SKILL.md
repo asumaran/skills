@@ -236,8 +236,16 @@ from this file.
    asagents as a loose root with no task.
 6. **Prompt it** with the task (or "read HANDOFF.md and do what it says"),
    per the `herdr` skill.
-7. **Report to the user** in your final message: workspace, pane, agent name,
-   worktree path, and what the agent was told. Then drop the task: do not
+7. **Open the brief pane**: a second Claude, to its right, that explains the
+   task in a few lines for someone who has never seen the app (contract:
+   the aswork plugin's `references/launching.md`, "Brief pane"):
+   `aswork-brief-pane --pane <pane id> --cwd <worktree path> --account-dir
+   "$ACCOUNT_DIR" --ref <ticket or PR URL, else the HANDOFF.md path>`. Skip
+   it (`--no-brief`) when the user asked for no brief; `ASWORK_BRIEF=0` also
+   skips it. A non-zero exit is one line in the report, never a reason to
+   stop or retry. `aswork-brief-pane` is on `PATH` like `aswork-lineage`.
+8. **Report to the user** in your final message: workspace, pane, agent name,
+   worktree path, what the agent was told, and the brief pane's line. Then drop the task: do not
    watch the agent, wait on it, or pick its work back up. Only if the user
    asked for the agent to report back, keep a background watcher per the
    `herdr` skill and relay the result.
