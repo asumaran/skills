@@ -19,8 +19,8 @@ wrong most often, so do it explicitly:
 
 | The user asks for... | Who works | What you do |
 |---|---|---|
-| Only a worktree ("crea un worktree para X") | nobody yet | Create it, report the path and the herdr workspace, stop. |
-| Work **in** a new worktree/space ("haz X en un nuevo worktree", "implementa esto en otro space", "en un worktree aparte", "en un nuevo space de herdr", "abre un claude ahí y que haga X"), or asks to work on it **separately** ("trabájalo separado", "trabájalo aparte", "en otro worker", "en un worker separado", "cada cosa en su worker") | **a new Claude instance in that worktree's herdr pane** | Create the worktree, write the handoff, start and prompt the agent there (see "Handing the work off"). **Do not implement it from this session, and do not run it as a native subagent (Agent tool) of this session.** Then forget the task (dispatch). |
+| Only a worktree ("crea un worktree para X") | nobody yet | Create it, report the path and the herdr workspace (or Rex tab), stop. |
+| Work **in** a new worktree/space ("haz X en un nuevo worktree", "implementa esto en otro space", "en un worktree aparte", "en un nuevo space de herdr", "abre un claude ahí y que haga X"), or asks to work on it **separately** ("trabájalo separado", "trabájalo aparte", "en otro worker", "en un worker separado", "cada cosa en su worker") | **a new Claude instance in that worktree's herdr pane (or Rex tab)** | Create the worktree, write the handoff, start and prompt the agent there (see "Handing the work off"). **Do not implement it from this session, and do not run it as a native subagent (Agent tool) of this session.** Then forget the task (dispatch). |
 | Work here, explicitly ("crea el worktree y sigue aquí", "cd al worktree y hazlo tú") | this session | Create it, `cd "$(wt path <branch>)"`, continue. |
 
 Rules of thumb:
@@ -61,9 +61,7 @@ Rules of thumb:
 - When `wt` runs inside a Rex terminal (`REX_BLOCK` set) it registers the
   worktree in Rex instead: one session per repo, one tab per worktree, tracked
   by ID in `~/.local/state/wt/rex.json`. `WT_DISABLE_HERDR=1` turns that off
-  too, and `WT_MULTIPLEXER=herdr|rex|none` forces one for a single run. Only
-  the registration exists in Rex so far: the handoff below still needs herdr,
-  so from a Rex terminal create the worktree and stop there, or say so.
+  too, and `WT_MULTIPLEXER=herdr|rex|none` forces one for a single run.
 - Opens an editor by default. When you (an assistant) create the worktree from a
   chat session, **suppress the editor with `-e none`** so it doesn't pop VSCode
   open. The user opens it themselves when they want to.
@@ -192,7 +190,43 @@ ID handling, lifecycle states, and safety rules, and it defers exact syntax to
 the installed `herdr --help`. Do not write herdr command lines from memory or
 from this file.
 
-### Steps
+### In a Rex terminal
+
+Check which multiplexer this session runs in before anything else
+(`echo "${REX_BLOCK:+rex}${HERDR_ENV:+herdr}"`). With `REX_BLOCK` set and
+`HERDR_ENV` unset the handoff is the same deliverable, an interactive Claude
+the user can see and steer, but none of the herdr commands apply. The whole
+contract is in the aswork plugin's `references/launching.md`, "Rex
+terminals"; the steps are:
+
+1. `wt new <branch> -c -e none -t`: creates the worktree and its tab, inside
+   the repo's Rex session (one session per repo, one tab per worktree). If
+   `wt` prints that the tab is in another session, relay that line: jumping
+   there on its own needs Remote Control turned on in Rex.app.
+2. Write `HANDOFF.md` exactly as in the herdr flow (checklist below).
+3. Start and prompt the Claude with one command; it resolves the account from
+   the worktree, waits until Claude is ready and confirms it took the prompt:
+
+   ```bash
+   aswork-rex launch --worktree "$(wt path <branch>)" --label <name> \
+     --prompt "Lee HANDOFF.md y haz lo que dice"
+   ```
+
+   It prints `session`, `window`, `block` and `account_dir` as JSON. A second
+   Claude in the same worktree is `--split`, never a new tab.
+4. Open the brief pane with those values:
+   `aswork-rex brief --session <session> --block <block> --cwd <worktree>
+   --account-dir <account_dir> --ref <ticket or PR URL, else the HANDOFF.md
+   path>`. Same opt-outs as in herdr; a failure is one line in the report.
+5. Skip the lineage step: `aswork-lineage` only works inside herdr.
+6. Report the session, the tab, the block and the worktree path, then drop
+   the task as in any dispatch.
+
+`aswork-rex` is on `PATH` like `aswork-lineage`. A non-zero exit carries the
+reason and the last lines of the Claude's screen; say so and ask before
+falling back, exactly as in the herdr flow.
+
+### Steps (herdr)
 
 1. **Create the worktree** with `wt new ... -e none -t`. `wt` registers and
    focuses the workspace in herdr, so there is normally nothing to open
