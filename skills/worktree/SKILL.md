@@ -58,6 +58,12 @@ Rules of thumb:
   `/` becomes `-`). Do not hardcode this; let `wt` resolve it.
 - Registers the worktree in the herdr sidebar automatically (opt out for a single
   run with `WT_DISABLE_HERDR=1`).
+- When `wt` runs inside a Rex terminal (`REX_BLOCK` set) it registers the
+  worktree in Rex instead: one session per repo, one tab per worktree, tracked
+  by ID in `~/.local/state/wt/rex.json`. `WT_DISABLE_HERDR=1` turns that off
+  too, and `WT_MULTIPLEXER=herdr|rex|none` forces one for a single run. Only
+  the registration exists in Rex so far: the handoff below still needs herdr,
+  so from a Rex terminal create the worktree and stop there, or say so.
 - Opens an editor by default. When you (an assistant) create the worktree from a
   chat session, **suppress the editor with `-e none`** so it doesn't pop VSCode
   open. The user opens it themselves when they want to.
