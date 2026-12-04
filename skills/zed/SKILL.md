@@ -12,8 +12,8 @@ There is no API, socket, or RPC to query editor state.
 ## Never open anything unprompted, except documents to read
 
 Opening a window takes over the user's screen. Only run `zed` when the user
-asks for it, or offer first and wait. This mirrors the `worktree` skill, which
-passes `-e none` so `wt` does not pop an editor on the user's behalf.
+asks for it, or offer first and wait. `wt` follows the same rule: it never
+opens an editor.
 
 One standing exception, granted in the user's global `CLAUDE.md`: a document
 generated for the user to read (spec, questions, plan, report, message draft)

@@ -44,7 +44,7 @@
 #   5. git fetch origin (the tracked-HANDOFF check repeats after it); default
 #      branch from origin/HEAD (a local ref fetch does not move); `git branch --no-track
 #      inbox-<n>-<slug> origin/<default>` (reused if it exists); `wt new
-#      <branch> -e none -t`; HANDOFF.md from ../templates/HANDOFF.md, listed
+#      <branch> -t`; HANDOFF.md from ../templates/HANDOFF.md, listed
 #      in `git rev-parse --git-path info/exclude`; a free shell pane in the
 #      worktree's workspace (or a new tab) with `export
 #      CLAUDE_CONFIG_DIR=<account dir>` and the prompt confirmed back.
@@ -448,7 +448,7 @@ work.sh dry run: inbox #$N (nothing written)
 A real run would:
   git -C $REPO fetch origin
   git -C $REPO branch --no-track $BRANCH origin/$DEFAULT_BRANCH
-  (cd $REPO && wt new $BRANCH -e none -t)
+  (cd $REPO && wt new $BRANCH -t)
   write $WORKTREE/HANDOFF.md; add HANDOFF.md to \$(git rev-parse --git-path info/exclude)
   herdr pane run <free pane of the worktree> "export CLAUDE_CONFIG_DIR=$(printf %q "$ACCOUNT_DIR"); printf ..." and wait for it
   ghp issue view $N -R $INBOX (re-read: closed or in-progress -> exit 6)
@@ -481,7 +481,7 @@ if ! git -C "$REPO" show-ref --verify --quiet "refs/heads/$BRANCH"; then
   git -C "$REPO" branch --no-track "$BRANCH" "origin/$DEFAULT_BRANCH" || die 1 "could not create $BRANCH"
 fi
 WT_WAS_NEW=1; [[ -d "$WORKTREE" ]] && WT_WAS_NEW=0
-(cd "$REPO" && wt new "$BRANCH" -e none -t </dev/null) || die 1 "wt new $BRANCH failed in $REPO (a dirty main checkout makes wt ask: run it by hand once)"
+(cd "$REPO" && wt new "$BRANCH" -t </dev/null) || die 1 "wt new $BRANCH failed in $REPO (a dirty main checkout makes wt ask: run it by hand once)"
 WORKTREE="$(cd "$REPO" && wt path "$BRANCH")"
 [[ -d "$WORKTREE" ]] || die 1 "worktree $WORKTREE was not created"
 

@@ -62,22 +62,21 @@ Rules of thumb:
   worktree in Rex instead: one session per repo, one tab per worktree, tracked
   by ID in `~/.local/state/wt/rex.json`. `WT_DISABLE_HERDR=1` turns that off
   too, and `WT_MULTIPLEXER=herdr|rex|none` forces one for a single run.
-- Opens an editor by default. When you (an assistant) create the worktree from a
-  chat session, **suppress the editor with `-e none`** so it doesn't pop VSCode
-  open. The user opens it themselves when they want to.
+- Never opens an editor (since `wt` 2.0). The old `-e, --editor` flag no longer
+  exists; do not pass it.
 
 ## Commands
 
-Create a worktree for a **new** branch (creates the branch, no editor):
+Create a worktree for a **new** branch (creates the branch):
 
 ```bash
-wt new <branch> -c -e none -t
+wt new <branch> -c -t
 ```
 
 Create a worktree for an **existing** branch (local or remote):
 
 ```bash
-wt new <branch> -e none -t
+wt new <branch> -t
 ```
 
 `wt new` also runs the setup scripts from `worktrees.json` (or
@@ -157,7 +156,6 @@ own (see the `gen-commit-msg` skill).
 
 - `-c, --checkout` — create the branch if it doesn't exist. Needed for a brand
   new branch; omit when the branch already exists.
-- `-e none` — do not open any editor (use this when creating from a chat).
 - `-t, --trust` — run the setup scripts without confirmation. Required from a
   chat session (non-TTY): without it the scripts are silently skipped.
 - `-i <pm>` — install dependencies with the given package manager (npm, pnpm, bun).
@@ -199,7 +197,7 @@ the user can see and steer, but none of the herdr commands apply. The whole
 contract is in the aswork plugin's `references/launching.md`, "Rex
 terminals"; the steps are:
 
-1. `wt new <branch> -c -e none -t`: creates the worktree and its tab, inside
+1. `wt new <branch> -c -t`: creates the worktree and its tab, inside
    the repo's Rex session (one session per repo, one tab per worktree). If
    `wt` prints that the tab is in another session, relay that line: jumping
    there on its own needs Remote Control turned on in Rex.app.
@@ -228,7 +226,7 @@ falling back, exactly as in the herdr flow.
 
 ### Steps (herdr)
 
-1. **Create the worktree** with `wt new ... -e none -t`. `wt` registers and
+1. **Create the worktree** with `wt new ... -t`. `wt` registers and
    focuses the workspace in herdr, so there is normally nothing to open
    manually. Note the `--cwd` quirk above if you ever must open it yourself.
 2. **Write the handoff** before starting the agent (see the checklist below).
