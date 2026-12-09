@@ -30,7 +30,7 @@ or `gh issue create -R asumaran/inbox`.
 
 | Label | Meaning |
 |---|---|
-| `account:personal` / `account:syft` / `account:mas` / `account:able` | Which Claude works it (`~/.claude`, `~/.claude-syft`, `~/.claude-mas`, `~/.claude-able`) |
+| `account:personal` / `account:syft` / `account:mas` | Which Claude works it (`~/.claude`, `~/.claude-syft`, `~/.claude-mas`) |
 | `repo:<name>` | The repo it belongs to; created on demand |
 | `ready` | Approved: a Claude may pick it up without asking |
 | `in-progress` | A worker has it |
@@ -47,7 +47,7 @@ The user's words first, then two sections the skill fills from the session:
 - Done when: ...
 
 ## Origin
-- account: personal | syft | mas | able
+- account: personal | syft | mas
 - repo: owner/name | none
 - checkout: main checkout path | none
 - cwd, branch, session, captured
@@ -85,7 +85,6 @@ label() { # name color description
 label "account:personal" 1d76db "Work it in the personal Claude (~/.claude)"
 label "account:syft"     0e8a16 "Work it in the Syft Claude (~/.claude-syft)"
 label "account:mas"      fbca04 "Work it in the MasOrange Claude (~/.claude-mas)"
-label "account:able"     5319e7 "Work it in the Able Claude (~/.claude-able)"
 label "org:masorange"    fbca04 "MasOrange (Jira ESHOP, masmovil)"
 label "org:syft"         0e8a16 "Syft Data (Linear SYF2, syftdata)"
 label "org:personal"     1d76db "Personal projects"

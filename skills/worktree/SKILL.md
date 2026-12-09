@@ -258,8 +258,9 @@ falling back, exactly as in the herdr flow.
    the `herdr` skill (`agent start` with `--kind claude` and a meaningful
    unique name; wait until it is idle) and check its account against the
    one **expected for that repo** (the `ACCOUNT_DIR` above), not against
-   this session's: the statusline badge (SYFT / MAS / ABLE / PERSONAL) or
-   the `[syft]` / `[personal]` prefix of the agent's pane title in herdr. A
+   this session's: the statusline badge (S / M / P, for syft, mas and personal) or
+   the `[S]` / `[M]` prefix of the agent's tab in herdr (a personal tab
+   carries none). A
    mismatch means the export did not take: stop the agent, re-inject, start
    it again.
 5. **Record its lineage** so asagents shows it under this session and with

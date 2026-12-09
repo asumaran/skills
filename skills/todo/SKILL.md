@@ -22,7 +22,7 @@ Labels:
 
 | Label | Meaning |
 |---|---|
-| `account:personal` / `account:syft` / `account:mas` / `account:able` | Which Claude works it: `~/.claude`, `~/.claude-syft`, `~/.claude-mas`, `~/.claude-able` |
+| `account:personal` / `account:syft` / `account:mas` | Which Claude works it: `~/.claude`, `~/.claude-syft`, `~/.claude-mas` |
 | `org:masorange` / `org:syft` / `org:personal` | Which organization it belongs to (filter the inbox by company) |
 | `repo:<name>` | The repo it belongs to (bare name, e.g. `repo:monorepo-front`); created on demand |
 | `ready` | The user approved it: the launcher (`scripts/work.sh`, run by `/todo work` or by inbox-agent's dispatch) may start a worker on it without asking. Marking it `ready` is also the user's permission for that worker to commit on the item's branch |
@@ -102,7 +102,7 @@ work, do not ask questions; one line back with the issue URL.
    - Done when: <one line, your best reading>
 
    ## Origin
-   - account: <personal|syft|mas|able>
+   - account: <personal|syft|mas>
    - repo: <owner/name or none>
    - checkout: <main checkout path or none>
    - cwd: <cwd>
