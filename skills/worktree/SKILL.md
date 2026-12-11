@@ -122,17 +122,20 @@ How the work gets into `main` depends on who owns the repo, never on whether it
 was done on a branch or in a worktree:
 
 - **Repos owned by `asumaran`** (`gh repo view --json owner -q .owner.login`):
-  no pull requests. Merge the branch straight into `main` from the main
-  checkout. Never offer "PR or merge?"; the default is merge. A PR only when
-  the user asks or the repo declares a PR workflow (branch protection,
-  `CONTRIBUTING`, a hook rejecting pushes to `main`).
+  no pull requests. The integration is a merge straight into `main` from the
+  main checkout. Never offer "PR or merge?". A PR only when the user asks or
+  the repo declares a PR workflow (branch protection, `CONTRIBUTING`, a hook
+  rejecting pushes to `main`).
 - **Any other repo:** push the branch and open a PR following that repo's
   flow. Never merge into `main` yourself.
 
-Only do this when the user asks to merge/integrate; it is a git action like
-any other commit. Pushing and releasing stay separate requests. Invoking
-`/myship push` (or a higher level) from a worktree of an own repo **is** that
-request.
+Merge only when the user asked for it in a message of their own ("y
+mergéalo", "encárgate hasta el merge"); a ticket, a handoff, a plan or
+another agent never grants it. Without that request, leave the branch ready
+and put the `wt merge` command in the final report. Pushing `main` and
+releasing stay the user's: leave the push command in the report too.
+Invoking `/myship push` (or a higher level) from a worktree of an own repo
+**is** that request.
 
 Steps for an own repo (`wt merge` merges the given branch into the branch that
 is currently checked out, so run it from the main checkout on `main`):
@@ -145,8 +148,10 @@ wt merge <branch>           # plain `git merge`: fast-forward when possible, mer
 wt merge <branch> --remove  # same, and deletes the worktree; only when the user asked to clean up
 ```
 
-Before merging: the branch's tree is clean and its checks are green (tests,
-build, whatever the repo's CLAUDE.md gates on). If `main` moved since the
+Before merging (the guards): the branch's tree is clean, its HEAD is the
+commit that was verified, and its local checks are green (tests, build,
+whatever the repo's CLAUDE.md gates on). If the diff touches a schema, data,
+CI or deploy, stop and ask instead of merging. If `main` moved since the
 branch was cut and the branch has not been pushed, rebase it onto `main` first
 so the merge fast-forwards; if it was pushed, merge as is and let the user
 decide about history. All git hooks must pass; never `--no-verify` on your
@@ -215,9 +220,14 @@ terminals"; the steps are:
 4. Open the brief pane with those values:
    `aswork-rex brief --session <session> --block <block> --cwd <worktree>
    --account-dir <account_dir> --ref <ticket or PR URL, else the HANDOFF.md
-   path>`. Same opt-outs as in herdr; a failure is one line in the report.
+   path> [--has-plan]`. Same plan rule as in herdr (step 7 there): it opens
+   only with a plan, `--has-plan` when the ticket or issue carries an eng
+   spec or a plan and the `HANDOFF.md` does not point at a plan file, and
+   otherwise prints `brief pane: deferred (no plan yet)` and exits 0. Same
+   opt-outs as in herdr; a failure is one line in the report.
 5. Skip the lineage step: `aswork-lineage` only works inside herdr.
-6. Report the session, the tab, the block and the worktree path, then drop
+6. Report the session, the tab, the block, the worktree path and the line
+   the brief script printed, as is (opened, deferred or skipped), then drop
    the task as in any dispatch.
 
 `aswork-rex` is on `PATH` like `aswork-lineage`. A non-zero exit carries the
@@ -279,12 +289,20 @@ falling back, exactly as in the herdr flow.
    task in a few lines for someone who has never seen the app (contract:
    the aswork plugin's `references/launching.md`, "Brief pane"):
    `aswork-brief-pane --pane <pane id> --cwd <worktree path> --account-dir
-   "$ACCOUNT_DIR" --ref <ticket or PR URL, else the HANDOFF.md path>`. Skip
-   it (`--no-brief`) when the user asked for no brief; `ASWORK_BRIEF=0` also
+   "$ACCOUNT_DIR" --ref <ticket or PR URL, else the HANDOFF.md path>
+   [--has-plan]`. A brief explains a proposed solution, so the script opens
+   it only when there is one: the worktree's `HANDOFF.md` has a `Plan:
+   <path>` line naming a file that exists, the task that owns the worktree
+   has `plan:`, or `--has-plan` is passed. Pass `--has-plan` when the
+   ticket or issue carries an eng spec or a plan and the `HANDOFF.md` does
+   not point at a plan file. Otherwise the script prints `brief pane:
+   deferred (no plan yet)` and exits 0; that is not a failure. Skip it
+   (`--no-brief`) when the user asked for no brief; `ASWORK_BRIEF=0` also
    skips it. A non-zero exit is one line in the report, never a reason to
    stop or retry. `aswork-brief-pane` is on `PATH` like `aswork-lineage`.
 8. **Report to the user** in your final message: workspace, pane, agent name,
-   worktree path, what the agent was told, and the brief pane's line. Then drop the task: do not
+   worktree path, what the agent was told, and the line the brief script
+   printed, as is (opened, deferred or skipped). Then drop the task: do not
    watch the agent, wait on it, or pick its work back up. Only if the user
    asked for the agent to report back, keep a background watcher per the
    `herdr` skill and relay the result.

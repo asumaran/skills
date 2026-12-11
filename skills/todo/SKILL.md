@@ -179,8 +179,17 @@ inbox-agent's dispatch uses. Do not redo its steps by hand.
    with `--permission-mode auto`, records its lineage (`inbox#<n>`) and
    sends the boot prompt. Then it opens the brief pane to the worker's
    right (`aswork-brief-pane`: a `br_*` Claude, same account, that runs
-   `/asdev:brief` on the `HANDOFF.md`); `--no-brief` or `ASWORK_BRIEF=0`
-   skips it, and its failure only warns. A failed start or an interrupted launcher
+   `/asdev:brief` on the `HANDOFF.md`). The script opens it only with a
+   plan: a `Plan: <path>` line in the worktree's `HANDOFF.md` naming a
+   file that exists, `plan:` on the task that owns the worktree, or
+   `--has-plan`, which a caller passes when the issue carries an eng spec
+   or a plan and the `HANDOFF.md` does not point at a plan file. `work.sh`
+   never passes `--has-plan` (an inbox issue has no deterministic plan
+   marker) and its `HANDOFF.md` has no `Plan:` line, so an inbox launch
+   normally prints `brief pane: deferred (no plan yet)` and exits 0.
+   `--no-brief` or `ASWORK_BRIEF=0` skips it, and its failure only warns.
+   The line the script printed (opened, deferred or skipped) is relayed as
+   is in the report (`brief:` in the launch summary). A failed start or an interrupted launcher
    reverts the reservation, with two exceptions: the start failed because
    another launch already owns `wk_inbox<n>` (exit 6), or the launcher was
    interrupted after the agent appeared (the reservation stays, exit 1, the

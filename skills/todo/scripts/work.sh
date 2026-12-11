@@ -65,6 +65,14 @@
 #  10. brief pane: `aswork-brief-pane` splits the worker's pane to the right
 #      and starts a br_* Claude, same account, that runs /asdev:brief on the
 #      HANDOFF.md (contract: aswork references/launching.md, "Brief pane").
+#      The script opens it only with a plan: a `Plan: <path>` line in the
+#      worktree's HANDOFF.md naming an existing file, `plan:` on the task
+#      that owns the worktree, or --has-plan. This script never passes
+#      --has-plan: an inbox issue has no deterministic plan marker, so the
+#      HANDOFF rule decides, and the HANDOFF rendered here has no `Plan:`
+#      line; an inbox launch normally gets `brief pane: deferred (no plan
+#      yet)` (exit 0). Whatever line the script prints (opened, deferred or
+#      skipped) is relayed as is in the `brief:` line of the summary.
 #      Skipped with --no-brief, ASWORK_BRIEF=0 or no aswork-brief-pane on
 #      PATH; a failure only warns, the launch already succeeded.
 #

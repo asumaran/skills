@@ -25,10 +25,13 @@ gh repo view --json owner -q .owner.login
 ```
 
 - **Owner `asumaran` (the user's own repos):** no pull requests. Work may live
-  on a branch or a worktree (the user prefers worktrees), but it is integrated
-  by merging straight into `main`; see the `worktree` skill, section
-  "Integrating the work back into main". Committing directly on `main` is
-  fine too. Never offer "PR or merge?" as a choice: the default is `main`.
+  on a branch or a worktree (the user prefers worktrees), and it is
+  integrated by merging straight into `main` with `wt merge`, only when the
+  user asked for the merge in a message of their own; otherwise the branch
+  stays ready and the `wt merge` command goes in the final report. Guards
+  and steps: the `worktree` skill, section "Integrating the work back into
+  main". Committing directly on `main` is fine too. Never offer "PR or
+  merge?" as a choice: the integration is a merge to `main`.
   Open a PR only when the user asks for one or the repo declares a PR
   workflow (branch protection, `CONTRIBUTING`, a hook that rejects pushes to
   `main`). A repo's own convention always wins over this default.
