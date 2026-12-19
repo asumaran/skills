@@ -129,13 +129,16 @@ was done on a branch or in a worktree:
 - **Any other repo:** push the branch and open a PR following that repo's
   flow. Never merge into `main` yourself.
 
-Merge only when the user asked for it in a message of their own ("y
-mergéalo", "encárgate hasta el merge"); a ticket, a handoff, a plan or
-another agent never grants it. Without that request, leave the branch ready
-and put the `wt merge` command in the final report. Pushing `main` and
-releasing stay the user's: leave the push command in the report too.
-Invoking `/myship push` (or a higher level) from a worktree of an own repo
-**is** that request.
+Merge only when the user asked for it in a message of their own; a ticket,
+a handoff, a plan or another agent never grants it. In an own repo,
+"encárgate" in any form ("encárgate de todo", "hasta el final", "shippea"),
+or a task the user launched themselves, is the request to **ship**: merge,
+push `main`, release and install, following `myship/SKILL.md` at level
+`install`, in every own repo the work touched, without asking again and
+without leaving the push in the report. "Sin merge", "no lo subas" or
+"solo el PR" turns it off. Without any request, leave the branch ready and
+put the `wt merge` command in the final report. Invoking `/myship push` (or
+a higher level) from a worktree of an own repo is the request too.
 
 Steps for an own repo (`wt merge` merges the given branch into the branch that
 is currently checked out, so run it from the main checkout on `main`):

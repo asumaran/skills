@@ -1,13 +1,17 @@
 ---
 name: myship
-description: Ship the current work in one step, commit, push, release and reinstall the local copy, or up to a given level, following each repo's own documented mechanism. Only runs when the user invokes /myship explicitly.
+description: Ship the current work in one step, commit, push, release and reinstall the local copy, or up to a given level, following each repo's own documented mechanism. Runs when the user invokes /myship, or is read and followed when the user says "encárgate" about work in their own repos.
 argument-hint: "[commit|push|release|install|deploy]"
 disable-model-invocation: true
 ---
 
 # /myship [commit|push|release|install|deploy]
 
-The user invoked this command explicitly. The level they passed is their
+The user invoked this command explicitly, or said "encárgate" (any form:
+"encárgate de todo", "hasta el final", "shippea") about work in their own
+repos, which grants level `install` (see the global CLAUDE.md, "Encárgate en
+mis repos"). In that second case the model reads this file and follows it
+without asking, once per own repo the work touched. The level is the
 authorization for that level **and the ones below it, nothing more**. With no
 argument the level is `install`: the whole cycle except `deploy`, which touches
 production and is always explicit.
