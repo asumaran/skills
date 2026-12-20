@@ -21,6 +21,7 @@ wrong most often, so do it explicitly:
 |---|---|---|
 | Only a worktree ("crea un worktree para X") | nobody yet | Create it, report the path and the herdr workspace (or Rex tab), stop. |
 | Work **in** a new worktree/space ("haz X en un nuevo worktree", "implementa esto en otro space", "en un worktree aparte", "en un nuevo space de herdr", "abre un claude ahí y que haga X"), or asks to work on it **separately** ("trabájalo separado", "trabájalo aparte", "en otro worker", "en un worker separado", "cada cosa en su worker") | **a new Claude instance in that worktree's herdr pane (or Rex tab)** | Create the worktree, write the handoff, start and prompt the agent there (see "Handing the work off"). **Do not implement it from this session, and do not run it as a native subagent (Agent tool) of this session.** Then forget the task (dispatch). |
+| Nothing about worktrees, but **you** decide the work needs one (a branch for a feature or fix, a change in another repo) and this session is not the coordinator or a worker of an aswork task | **a new Claude instance in that worktree's herdr pane (or Rex tab)** | Same as the row above: create, hand off, dispatch, forget. Who decided to create the worktree does not matter. |
 | Work here, explicitly ("crea el worktree y sigue aquí", "cd al worktree y hazlo tú") | this session | Create it, `cd "$(wt path <branch>)"`, continue. |
 
 Rules of thumb:
@@ -30,10 +31,15 @@ Rules of thumb:
   the user expects a Claude session living in that workspace, visible in the
   sidebar and steerable, to own the task. Creating the worktree and then
   `cd`-ing into it from this session is the failure mode to avoid.
-- A worktree created at the user's request is where the work happens. There is
+- The session the user talks to (usually opened in dotfiles) is a dispatcher:
+  it locates the project, creates the worktree, hands off, and stops. It
+  implements only quick work that needs no worktree, or when told to.
+- A worktree is where the work happens, whoever decided to create it. There is
   no case where you create it and keep implementing from the session that
   created it, by `cd`, by `git -C`, or through a subagent, unless the user says
-  so ("sigue aquí").
+  so ("sigue aquí") or this session is the coordinator or a worker of an aswork
+  task working in that task's worktrees. A worktree that shows up in the
+  sidebar with no Claude in it leaves the user unable to tell who controls it.
 - "Worker" in the user's mouth means a separate Claude they can see and talk
   to. A background subagent of this session is not one: its work stays inside
   this conversation, which is exactly what the user asked to get away from.
