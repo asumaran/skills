@@ -226,17 +226,8 @@ terminals"; the steps are:
 
    It prints `session`, `window`, `block` and `account_dir` as JSON. A second
    Claude in the same worktree is `--split`, never a new tab.
-4. Open the brief pane with those values:
-   `aswork-rex brief --session <session> --block <block> --cwd <worktree>
-   --account-dir <account_dir> --ref <ticket or PR URL, else the HANDOFF.md
-   path> [--has-plan]`. Same plan rule as in herdr (step 7 there): it opens
-   only with a plan, `--has-plan` when the ticket or issue carries an eng
-   spec or a plan and the `HANDOFF.md` does not point at a plan file, and
-   otherwise prints `brief pane: deferred (no plan yet)` and exits 0. Same
-   opt-outs as in herdr; a failure is one line in the report.
-5. Skip the lineage step: `aswork-lineage` only works inside herdr.
-6. Report the session, the tab, the block, the worktree path and the line
-   the brief script printed, as is (opened, deferred or skipped), then drop
+4. Skip the lineage step: `aswork-lineage` only works inside herdr.
+5. Report the session, the tab, the block and the worktree path, then drop
    the task as in any dispatch.
 
 `aswork-rex` is on `PATH` like `aswork-lineage`. A non-zero exit carries the
@@ -294,24 +285,8 @@ falling back, exactly as in the herdr flow.
    asagents as a loose root with no task.
 6. **Prompt it** with the task (or "read HANDOFF.md and do what it says"),
    per the `herdr` skill.
-7. **Open the brief pane**: a second Claude, to its right, that explains the
-   task in a few lines for someone who has never seen the app (contract:
-   the aswork plugin's `references/launching.md`, "Brief pane"):
-   `aswork-brief-pane --pane <pane id> --cwd <worktree path> --account-dir
-   "$ACCOUNT_DIR" --ref <ticket or PR URL, else the HANDOFF.md path>
-   [--has-plan]`. A brief explains a proposed solution, so the script opens
-   it only when there is one: the worktree's `HANDOFF.md` has a `Plan:
-   <path>` line naming a file that exists, the task that owns the worktree
-   has `plan:`, or `--has-plan` is passed. Pass `--has-plan` when the
-   ticket or issue carries an eng spec or a plan and the `HANDOFF.md` does
-   not point at a plan file. Otherwise the script prints `brief pane:
-   deferred (no plan yet)` and exits 0; that is not a failure. Skip it
-   (`--no-brief`) when the user asked for no brief; `ASWORK_BRIEF=0` also
-   skips it. A non-zero exit is one line in the report, never a reason to
-   stop or retry. `aswork-brief-pane` is on `PATH` like `aswork-lineage`.
-8. **Report to the user** in your final message: workspace, pane, agent name,
-   worktree path, what the agent was told, and the line the brief script
-   printed, as is (opened, deferred or skipped). Then drop the task: do not
+7. **Report to the user** in your final message: workspace, pane, agent name,
+   worktree path and what the agent was told. Then drop the task: do not
    watch the agent, wait on it, or pick its work back up. Only if the user
    asked for the agent to report back, keep a background watcher per the
    `herdr` skill and relay the result.
