@@ -304,7 +304,7 @@ WORKTREE="$(cd "$REPO" && wt path "$BRANCH")" || die 1 "wt path failed in $REPO"
 SELF_LINE="aswork-lineage self --kind task --ref 'inbox#$N' --title '$SAFE_TITLE'"
 if [[ -n "${HERDR_PANE_ID:-}" ]]; then
   LINEAGE_MODE=launch
-  FIRST_ACTION="The launcher tried to record your lineage (\`aswork-lineage launch\`, ref \`inbox#$N\`). If asagents does not show you under \`inbox#$N\`, declare yourself:
+  FIRST_ACTION="The launcher tried to record your lineage (\`aswork-lineage launch\`, ref \`inbox#$N\`). If \`~/.claude/agent-lineage/$AGENT.json\` does not exist, declare yourself:
 
 \`\`\`bash
 $SELF_LINE
@@ -315,7 +315,7 @@ Then start with the item."
 else
   LINEAGE_MODE=self
   BOOT_SELF="$SELF_LINE"
-  FIRST_ACTION="Declare yourself in asagents before anything else (you were launched without a parent in herdr, so you are a root grouped by the ref):
+  FIRST_ACTION="Declare your task before anything else (you were launched from outside herdr, so nobody recorded it):
 
 \`\`\`bash
 $SELF_LINE

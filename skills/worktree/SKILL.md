@@ -273,16 +273,14 @@ falling back, exactly as in the herdr flow.
    carries none). A
    mismatch means the export did not take: stop the agent, re-inject, start
    it again.
-5. **Record its lineage** so asagents shows it under this session and with
-   its task, right after `agent start`:
+5. **Record its task** so its statusline and sidebar item show it, right after `agent start`:
    `aswork-lineage launch <name> --pane <pane id> --worktree <worktree path>
    --kind ticket|pr|task|other --ref <ticket key, PR url or slug> --title
-   "<one line>"`. No `--role`: a dispatched agent has no coordinator, and
-   without a role the turn hooks never send its stops back here. Skip only when this session itself is not in herdr
+   "<one line>"`. No `--role`: a dispatched agent has no coordinator, so
+   its record names no parent and nothing it does is sent back here. Skip only when this session itself is not in herdr
    (`HERDR_PANE_ID` unset; the command refuses to run there). The
    `aw:worker` skill already does this for its own launches; every other
-   agent started from this skill gets recorded here, or it shows up in
-   asagents as a loose root with no task.
+   agent started from this skill gets recorded here, or it shows no task.
 6. **Prompt it** with the task (or "read HANDOFF.md and do what it says"),
    per the `herdr` skill.
 7. **Report to the user** in your final message: workspace, pane, agent name,
