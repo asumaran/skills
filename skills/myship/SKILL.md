@@ -11,8 +11,8 @@ The user invoked this command explicitly, or said "encárgate" (any form:
 "encárgate de todo", "hasta el final", "shippea") about work in their own
 repos, which grants level `install` (see the global CLAUDE.md, "Encárgate en
 mis repos"). In that second case the model reads this file and follows it
-without asking, once per own repo the work touched. The level is the
-authorization for that level **and the ones below it, nothing more**. With no
+without asking. The level is the authorization for that level **and the ones
+below it, nothing more**. With no
 argument the level is `install`: the whole cycle except `deploy`, which touches
 production and is always explicit.
 
@@ -21,7 +21,36 @@ commit  <  push  <  release  <  install  <  deploy
 ```
 
 Stop at the first failure and report it; never skip a failed step to reach a
-higher level.
+higher level. A failure stops its own repo; the others go on.
+
+## Scope: finish, do not ask again
+
+- **Every own repo the work touched**, not only the cwd's: list them first
+  (the ones this session committed to or edited, plus the repos of its task)
+  and run the levels in each. "The push of the other repos is pending" is
+  never a valid ending.
+- **The invocation answers the open question.** When the last message asked
+  whether to push, merge or release something, `/myship` is the yes to all of
+  it, with what that message said about it. Never ask for it a second time.
+- **Earlier unpushed commits on `main`** go out with the push. Read their
+  subjects and diff first, run the repo's checks, and say in the report what
+  they were and what they turn on (a workflow, a scheduled job). Being from
+  another day or session, or touching a CI workflow, is not a reason to stop.
+- **`main` behind or diverged from its remote** is routine: `git fetch`, then
+  `git merge origin/main` (a fast-forward when there is nothing local),
+  checks again, push. Never a rebase of commits already merged, never a force
+  push.
+
+What does stop a repo, and only that repo:
+
+- a secret, or private data in a public repo, in what would be pushed;
+- failing checks, or a merge conflict whose resolution is not obvious;
+- a push that itself deploys, migrates a schema or changes production data
+  (`deploy` was not asked for);
+- commits marked as unfinished (`wip`, `fixup!`).
+
+Ship every other repo first, then put what stopped in **one** question at the
+end, with the reason and the command ready.
 
 A level the repo does not document (no release recipe, no install step) is
 not a failure when the user did not name it: say "no documented <level>,
@@ -33,7 +62,8 @@ the user wrote that level.
 Follow the `gen-commit-msg` skill entirely: staging rules (this session's files
 only, never `git add -A`), owner check, hooks (never `--no-verify` on your own),
 message format. "Everything" in the user's words means everything from this
-session; mention unrelated changes left unstaged.
+session. Uncommitted changes of another session stay unstaged and are
+mentioned; they do not block the push of what is committed.
 
 Nothing to commit is not an error: say so and continue to the next level if one
 was requested.
@@ -46,7 +76,8 @@ repo declares a PR workflow: branch protection on `main`, a `CONTRIBUTING`
 that asks for PRs, a hook that rejects pushes to `main`, or a command of its
 own that ends in a PR (able's `/commit-push-pr`).
 
-- **Own repo (`asumaran`) without a PR workflow, on `main`:** `git push`.
+- **Own repo (`asumaran`) without a PR workflow, on `main`:** `git push`,
+  earlier unpushed commits included (see "Scope").
 - **Own repo without a PR workflow, on a branch or worktree:** this invocation
   **is** the request to integrate. Follow the `worktree` skill, "Integrating
   the work back into main" (`wt merge` from the main checkout on `main`,
@@ -148,7 +179,7 @@ explicitly to the deploy script). No documented deploy: stop and say so.
 
 ## Report
 
-One line per level reached: commit hash and subject, what was pushed where (or
+Per repo, one line per level reached: commit hash and subject, what was pushed where (or
 the PR's URL and that the rest is the user's), version and tag released,
 what was reinstalled (`rebuilt ./asgitlog, linked plugin`, `herdr plugin
 update ...`), what was deployed. Say when a `gh` call ran with another
